@@ -29,6 +29,7 @@ model Hero {
   img1              String
   img2              String
   lore              String
+  category          String
   responses         String[]
   responsesLiquipedia String[]
   @@map("heroes")

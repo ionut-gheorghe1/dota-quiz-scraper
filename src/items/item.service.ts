@@ -1,14 +1,12 @@
 import axios from "axios";
 import * as cheerio from "cheerio";
 import { AnyNode } from "domhandler";
-import { delay, getTrueUrl, mapToModel, splitNameAndGold } from "./helper";
-import { ITEMS_URL } from "../constants";
+import { delay, mapToModel, splitNameAndGold } from "./helper";
+import { ITEMS_URL, SUPABASE_PUBLIC_ENDPOINT } from "../constants";
 import { BaseItem, Item } from "./item.model";
 import { prisma } from "../lib/prisma";
 import supabase from "../supabase";
-import { getBuffer } from "../storage-helper";
-
-const supabasePublicEndpoint = process.env.supabase_public_endpoint || '';
+import { getBuffer, getTrueUrl } from "../common-helper";
 
 async function fetchBaseItems(): Promise<BaseItem[]> {
   const { data: html } = await axios.get(ITEMS_URL);
@@ -58,7 +56,7 @@ async function fetchItemDetails(item: BaseItem): Promise<Item> {
   const img2Liquipedia = getImageBig($, tbody);
   const lore = getLore($, tbody);
 
-  return { ...item, lore, img2Liquipedia, img1: `${supabasePublicEndpoint}/images/items/${item.name}_img1.png`, img2: `${supabasePublicEndpoint}/images/items/${item.name}_img2.png` };  
+  return { ...item, lore, img2Liquipedia, img1: `${SUPABASE_PUBLIC_ENDPOINT}/images/items/${item.name}_img1.png`, img2: `${SUPABASE_PUBLIC_ENDPOINT}/images/items/${item.name}_img2.png` };  
 }
 
 function getLore($: cheerio.CheerioAPI, tbody: cheerio.Cheerio<AnyNode>) {
@@ -105,6 +103,8 @@ async function main(): Promise<string[]> {
     }
     
     const { errors, fixed } = mapToModel(detailed);
+
+    // TODO extract media storage to separate function
     const img1Buffer = await getBuffer(detailed.img1Liquipedia);
     const img2Buffer = await getBuffer(detailed.img2Liquipedia);
 

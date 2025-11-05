@@ -1,9 +1,4 @@
-import { BASE_URL } from "../constants";
 import { Item } from "./item.model";
-
-export function getTrueUrl(src: string): string {
-  return src.startsWith("http") ? src : `${BASE_URL}${src}`;
-}
 
 export function splitNameAndGold(nameAndGold: string): { name: string; gold: number } {
   const split = nameAndGold.split("(");
