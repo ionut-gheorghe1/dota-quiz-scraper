@@ -1,0 +1,48 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Item {
+  id        Int      @id @default(autoincrement())
+  createdAt DateTime @default(now())
+  name      String
+  cost      Int
+  img1      String
+  img2      String
+  category  String
+  url       String
+  lore      String
+
+  @@map("items")
+}
+
+model Hero {
+  id        Int      @id @default(autoincrement())
+  createdAt DateTime @default(now())
+  name      String
+  img1      String
+  img2      String
+  lore      String
+
+  @@map("heroes")
+}
+
+model Ability {
+  id        Int      @id @default(autoincrement())
+  createdAt DateTime @default(now())
+  name      String
+  img1      String
+  img2      String
+  heroId    Int
+  isPassive Boolean  @default(false)
+  cooldown  Int[]
+  mana      Int[]
+  sounds    String[]
+
+  @@map("abilities")
+}
