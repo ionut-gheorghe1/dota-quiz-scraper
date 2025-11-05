@@ -5,6 +5,10 @@ import { delay, getTrueUrl, mapToModel, splitNameAndGold } from "./helper";
 import { ITEMS_URL } from "../constants";
 import { BaseItem, Item } from "./item.model";
 import { prisma } from "../lib/prisma";
+import supabase from "../supabase";
+import { getBuffer } from "../storage-helper";
+
+const supabasePublicEndpoint = process.env.supabase_public_endpoint || '';
 
 async function fetchBaseItems(): Promise<BaseItem[]> {
   const { data: html } = await axios.get(ITEMS_URL);
@@ -28,13 +32,14 @@ async function fetchBaseItems(): Promise<BaseItem[]> {
         const href = $(a).attr("href");
 
         if (name && img && href) {
-          items.push({
+          const item = {
             name,
-            img1: getTrueUrl(img),
+            img1Liquipedia: getTrueUrl(img),
             category,
             url: getTrueUrl(href),
             cost: gold,
-          });
+          }
+          items.push(item);
         }
       });
   });
@@ -50,10 +55,10 @@ async function fetchItemDetails(item: BaseItem): Promise<Item> {
   const table = $(".fo-nttax-infobox-wrapper");
   const tbody = $($(table).children()[0]);
 
-  const img2 = getImageBig($, tbody);
+  const img2Liquipedia = getImageBig($, tbody);
   const lore = getLore($, tbody);
 
-  return { ...item, lore, img2 };  
+  return { ...item, lore, img2Liquipedia, img1: `${supabasePublicEndpoint}/images/items/${item.name}_img1.png`, img2: `${supabasePublicEndpoint}/images/items/${item.name}_img2.png` };  
 }
 
 function getLore($: cheerio.CheerioAPI, tbody: cheerio.Cheerio<AnyNode>) {
@@ -100,13 +105,24 @@ async function main(): Promise<string[]> {
     }
     
     const { errors, fixed } = mapToModel(detailed);
+    const img1Buffer = await getBuffer(detailed.img1Liquipedia);
+    const img2Buffer = await getBuffer(detailed.img2Liquipedia);
+
+    try {
+      await supabase.storage.from('images').upload(`items/${fixed.img1}`, img1Buffer, { upsert: true });
+      await supabase.storage.from('images').upload(`items/${fixed.img2}`, img2Buffer, { upsert: true });
+    } catch (error) {
+      console.error(`Failed to upload images for ${item.name}:`, error);
+      logs.push(`Failed to upload images for ${item.name}: ${JSON.stringify(error)}`);
+    }
+
     logs.push(...errors);
     detailedItems.push(fixed);
     await delay(2000);
   }
 
   try {
-    await prisma.item.deleteMany({ where: { id: { gt: 0 } } });
+    await prisma.item.deleteMany({ where: { name: { in: detailedItems.map(item => item.name) } } });
     await prisma.item.createMany({ data: detailedItems });
   } catch (error) {
     console.error("Error saving items to database:", error);

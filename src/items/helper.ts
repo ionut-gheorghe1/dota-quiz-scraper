@@ -24,11 +24,13 @@ export function mapToModel(item: Item): { fixed: Item; errors: string[] } {
 
   const fixed = {
     name: item.name || '',
-    img1: item.img1 || '',
+    img1Liquipedia: item.img1Liquipedia || '',
     category: item.category || '',
     url: item.url || '',
     cost: item.cost || 0,
     lore: item.lore || '',
+    img2Liquipedia: item.img2Liquipedia || '',
+    img1: item.img1 || '',
     img2: item.img2 || '',
   };
   

@@ -17,32 +17,37 @@ model Item {
   category  String
   url       String
   lore      String
-
+  img1Liquipedia  String
+  img2Liquipedia  String
   @@map("items")
 }
 
 model Hero {
-  id        Int      @id @default(autoincrement())
-  createdAt DateTime @default(now())
-  name      String
-  img1      String
-  img2      String
-  lore      String
-
+  id                Int      @id @default(autoincrement())
+  createdAt         DateTime @default(now())
+  name              String
+  img1              String
+  img2              String
+  lore              String
+  responses         String[]
+  responsesLiquipedia String[]
   @@map("heroes")
 }
 
 model Ability {
-  id        Int      @id @default(autoincrement())
-  createdAt DateTime @default(now())
-  name      String
-  img1      String
-  img2      String
-  heroId    Int
-  isPassive Boolean  @default(false)
-  cooldown  Int[]
-  mana      Int[]
-  sounds    String[]
+  id                Int      @id @default(autoincrement())
+  createdAt         DateTime @default(now())
+  name              String
+  img1              String
+  img2              String
+  heroId            Int
+  isPassive         Boolean  @default(false)
+  cooldown          Int[]
+  mana              Int[]
+  sounds            String[]
+  soundsLiquipedia  String[]
+  img1Liquipedia    String
+  img2Liquipedia    String
 
   @@map("abilities")
 }
