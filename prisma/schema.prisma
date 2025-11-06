@@ -8,19 +8,17 @@ datasource db {
 }
 
 model Item {
-  id              Int      @id @default(autoincrement())
-  createdAt       DateTime @default(now())
-  name            String
-  cost            Int
-  img1            String
-  img2            String
+  id                  Int      @id @default(autoincrement())
+  createdAt           DateTime @default(now())
+  name                String
+  cost                Int
+  img1                String
+  img2                String
   img1Liquipedia      String
   img2Liquipedia      String
-  category        String
-  url             String
-  lore            String
-  img1Liquipedia  String
-  img2Liquipedia  String
+  category            String
+  url                 String
+  lore                String
   @@map("items")
 }
 
@@ -30,6 +28,8 @@ model Hero {
   name                String
   img1                String
   img2                String
+  img1Liquipedia      String
+  img2Liquipedia      String
   quote               String
   lore                String
   shortDescription    String

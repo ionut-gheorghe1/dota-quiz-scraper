@@ -90,10 +90,10 @@ async function uploadImages(item: Item): Promise<void> {
 
   await supabase.storage
     .from("images")
-    .upload(`item_icons/${item.name}_img1`, img1Buffer, { upsert: true });
+    .upload(`item_icons/${item.name}_img1.png`, img1Buffer, { upsert: true });
   await supabase.storage
     .from("images")
-    .upload(`item_icons/${item.name}_img2`, img2Buffer, { upsert: true });
+    .upload(`item_icons/${item.name}_img2.png`, img2Buffer, { upsert: true });
 }
 
 async function main(): Promise<string[]> {
