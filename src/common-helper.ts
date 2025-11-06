@@ -9,4 +9,7 @@ export const getBuffer = async (url: string) => {
 export function getTrueUrl(src: string): string {
   return src.startsWith("http") ? src : `${BASE_URL}${src}`;
 }
-    
+
+export async function delay(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}

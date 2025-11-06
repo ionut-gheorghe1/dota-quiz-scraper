@@ -1,12 +1,12 @@
 import axios from "axios";
 import * as cheerio from "cheerio";
 import { AnyNode } from "domhandler";
-import { delay, mapToModel, splitNameAndGold } from "./helper";
+import { mapToModel, splitNameAndGold } from "./helper";
 import { ITEMS_URL, SUPABASE_PUBLIC_ENDPOINT } from "../constants";
 import { BaseItem, Item } from "./item.model";
 import { prisma } from "../lib/prisma";
 import supabase from "../supabase";
-import { getBuffer, getTrueUrl } from "../common-helper";
+import { getBuffer, getTrueUrl, delay } from "../common-helper";
 
 async function fetchBaseItems(): Promise<BaseItem[]> {
   const { data: html } = await axios.get(ITEMS_URL);
@@ -36,7 +36,7 @@ async function fetchBaseItems(): Promise<BaseItem[]> {
             category,
             url: getTrueUrl(href),
             cost: gold,
-          }
+          };
           items.push(item);
         }
       });
@@ -56,7 +56,13 @@ async function fetchItemDetails(item: BaseItem): Promise<Item> {
   const img2Liquipedia = getImageBig($, tbody);
   const lore = getLore($, tbody);
 
-  return { ...item, lore, img2Liquipedia, img1: `${SUPABASE_PUBLIC_ENDPOINT}/images/items/${item.name}_img1.png`, img2: `${SUPABASE_PUBLIC_ENDPOINT}/images/items/${item.name}_img2.png` };  
+  return {
+    ...item,
+    lore,
+    img2Liquipedia,
+    img1: `${SUPABASE_PUBLIC_ENDPOINT}/images/item_icons/${item.name}_img1.png`,
+    img2: `${SUPABASE_PUBLIC_ENDPOINT}/images/item_icons/${item.name}_img2.png`,
+  };
 }
 
 function getLore($: cheerio.CheerioAPI, tbody: cheerio.Cheerio<AnyNode>) {
@@ -78,6 +84,18 @@ function getImageBig($: cheerio.CheerioAPI, tbody: cheerio.Cheerio<AnyNode>) {
   return imageBig;
 }
 
+async function uploadImage(item: Item): Promise<void> {
+  const img1Buffer = await getBuffer(item.img1Liquipedia);
+  const img2Buffer = await getBuffer(item.img2Liquipedia);
+
+  await supabase.storage
+    .from("images")
+    .upload(`items/${item.img1}`, img1Buffer, { upsert: true });
+  await supabase.storage
+    .from("images")
+    .upload(`items/${item.img2}`, img2Buffer, { upsert: true });
+}
+
 async function main(): Promise<string[]> {
   const logs = [];
   let items: BaseItem[] = [];
@@ -90,7 +108,6 @@ async function main(): Promise<string[]> {
   console.log(`Found ${items.length} items`);
 
   const detailedItems: Item[] = [];
-
   for (const item of items) {
     let detailed;
     console.log(`Fetching details for: ${item.name}`);
@@ -98,22 +115,21 @@ async function main(): Promise<string[]> {
       detailed = await fetchItemDetails(item);
     } catch (error) {
       console.error(`Failed to fetch details for ${item.name}:`, error);
-      logs.push(`Failed to fetch details for ${item.name}: ${JSON.stringify(error)}`);
+      logs.push(
+        `Failed to fetch details for ${item.name}: ${JSON.stringify(error)}`
+      );
       continue;
     }
-    
+
     const { errors, fixed } = mapToModel(detailed);
 
-    // TODO extract media storage to separate function
-    const img1Buffer = await getBuffer(detailed.img1Liquipedia);
-    const img2Buffer = await getBuffer(detailed.img2Liquipedia);
-
     try {
-      await supabase.storage.from('images').upload(`items/${fixed.img1}`, img1Buffer, { upsert: true });
-      await supabase.storage.from('images').upload(`items/${fixed.img2}`, img2Buffer, { upsert: true });
+      await uploadImage(detailed);
     } catch (error) {
       console.error(`Failed to upload images for ${item.name}:`, error);
-      logs.push(`Failed to upload images for ${item.name}: ${JSON.stringify(error)}`);
+      logs.push(
+        `Failed to upload images for ${item.name}: ${JSON.stringify(error)}`
+      );
     }
 
     logs.push(...errors);
@@ -122,7 +138,9 @@ async function main(): Promise<string[]> {
   }
 
   try {
-    await prisma.item.deleteMany({ where: { name: { in: detailedItems.map(item => item.name) } } });
+    await prisma.item.deleteMany({
+      where: { name: { in: detailedItems.map((item) => item.name) } },
+    });
     await prisma.item.createMany({ data: detailedItems });
   } catch (error) {
     console.error("Error saving items to database:", error);

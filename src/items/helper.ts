@@ -5,10 +5,6 @@ export function splitNameAndGold(nameAndGold: string): { name: string; gold: num
   return { name: split[0].trim(), gold: +split[1].split(")")[0] };
 }
 
-export async function delay(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
 export function mapToModel(item: Item): { fixed: Item; errors: string[] } {
   const errors = [];
   for(const key of Object.keys(item)) {

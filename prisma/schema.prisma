@@ -29,6 +29,7 @@ model Hero {
   img1              String
   img2              String
   lore              String
+  description       String
   category          String
   responses         String[]
   responsesLiquipedia String[]
