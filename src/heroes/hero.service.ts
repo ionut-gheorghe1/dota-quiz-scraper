@@ -1,193 +1,167 @@
-import axios from "axios";
-import * as cheerio from "cheerio";
-import { AnyNode } from "domhandler";
 import { prisma } from "../lib/prisma";
 import supabase from "../supabase";
-import { HEROES_URL, SUPABASE_PUBLIC_ENDPOINT } from "../constants";
-import { BaseHero, Hero, HeroStatDetails } from "./hero.model";
-import { delay, getTrueUrl } from "../common-helper";
-import { get } from "http";
-import { parseAdjectives, parseRoles } from "./helper";
+import { BaseHero, Hero, HeroDetail } from "./hero.model";
+import { delay, getBuffer } from "../common-helper";
 
-const categoryImgsLiquipedia: string[] = [];
+import * as cheerioHelper from "./helper";
 
-async function fetchBaseHeroes(): Promise<BaseHero[]> {
-  const { data: html } = await axios.get(HEROES_URL);
-
-  const $ = cheerio.load(html);
-  const heroes: BaseHero[] = [];
-
-  $(".heroes-panel__category").each((_, el) => {
-    // TODO split this monster if possible
-
-    const titleElement = $(el.firstChild || "");
-    const aElement = titleElement.children("a").first();
-    const imgCategoryElement = aElement.children("img").first();
-    const imgCategory = getTrueUrl(imgCategoryElement.attr("src") || "");
-    categoryImgsLiquipedia.push(getTrueUrl(imgCategory));
-
-    const category = titleElement.text().toLowerCase().split("(")[0].trim();
-    const listElement = $(el.lastChild || "");
-
-    listElement.children().each((_, li) => {
-      const liElement = $(li);
-      const heroName = liElement.text().trim();
-      const card = liElement.children().first();
-      const img = card.children("img").first().attr("src");
-      const a = card.children("div").first().children("a").first();
-      const href = $(a).attr("href");
-
-      if (heroName && img && href) {
-        heroes.push({
-          name: heroName,
-          img1Liquipedia: getTrueUrl(img || ""),
-          category,
-          url: getTrueUrl(href),
-        });
-      }
-    });
-  });
-
-  return heroes;
-}
-
-function parseRightPanelData(rightPanel: cheerio.Cheerio<AnyNode>): {
-  heroStatDetails: HeroStatDetails;
-  img2: string;
-  stats: string[];
-} {
-  const firstDivContainingImgAndStats = rightPanel.children("div").first();
-  const imgDiv = firstDivContainingImgAndStats.children("div").first();
-  const statsDiv = imgDiv.next();
-  const aContainingImg = imgDiv.children("a").first();
-  const img = aContainingImg.children("img").first();
-
-  const imgBig = getTrueUrl(img.attr("src") || "");
-  const stats = statsDiv.text().trim().split("\n");
-
-  const thirdDivContainingDetails = firstDivContainingImgAndStats.next().next();
-  const detailsTable = thirdDivContainingDetails.children("table").first();
-  const tbody = detailsTable.children("tbody").first();
-
-  const hpTr = tbody.children("tr").first().next();
-  const mpTr = hpTr.next();
-  const armorTr = mpTr.next();
-  const magicResistTr = armorTr.next();
-  const damageTr = magicResistTr.next();
-  const projectileSpeedTr = damageTr.next();
-  const attackRangetTr = projectileSpeedTr.next();
-  const attackSpeedTr = attackRangetTr.next();
-  const animationTr = attackSpeedTr.next();
-  const moveSpeedTr = animationTr.next();
-  const turnRateTr = moveSpeedTr.next();
-  const collisionSizeTr = turnRateTr.next();
-  const boundRadiusTr = collisionSizeTr.next();
-  const visionRangeTr = boundRadiusTr.next();
-
-  return {
-    img2: imgBig,
-    stats,
-    heroStatDetails: {
-      hp: hpTr.text().trim(),
-      mp: mpTr.text().trim(),
-      armor: armorTr.text().trim(),
-      magicResist: magicResistTr.text().trim(),
-      damage: damageTr.text().trim(),
-      projectileSpeed: projectileSpeedTr.text().trim(),
-      attackRange: attackRangetTr.text().trim(),
-      attackSpeed: attackSpeedTr.text().trim(),
-      animation: animationTr.text().trim(),
-      moveSpeed: moveSpeedTr.text().trim(),
-      turnRate: turnRateTr.text().trim(),
-      collisionSize: collisionSizeTr.text().trim(),
-      boundRadius: boundRadiusTr.text().trim(),
-      visionRange: visionRangeTr.text().trim(),
-    },
-  };
-}
-
-function parseMainPanelData(mainPanel: cheerio.Cheerio<AnyNode>): {
-  shortDescription: string;
-  description: string;
-  adjectives: string[];
-  roles: string[];
-} {
-  const tbody = mainPanel.children("table").first().children("tbody").first();
-  const shortDescriptionTr = tbody.children("tr").first().next();
-  const descriptionTr = shortDescriptionTr.next();
-  const rolesTr = descriptionTr.next().next();
-  const adjectivesTr = rolesTr.next();
-
-  return {
-    shortDescription: shortDescriptionTr.text(),
-    description: descriptionTr.text(),
-    roles: parseRoles(rolesTr.text()),
-    adjectives: parseAdjectives(adjectivesTr.text()),
-  };
-}
-
-async function fetchHeroDetails(
-  hero: BaseHero
-): Promise<{ hero: Hero; heroStatDetails: HeroStatDetails }> {
-  const { data: html } = await axios.get(hero.url);
-  const $ = cheerio.load(html);
-  const mainContentWrapper = $("#mw-content-text");
-  const mainContent = mainContentWrapper.children(".mw-content-ltr").first();
-  const rightPanel = mainContent.children("div").first().next();
-  const mainPanel = mainContent.children(".table-responsive").first();
-  const { img2, stats, heroStatDetails } = parseRightPanelData(rightPanel);
-  const { shortDescription, description, roles, adjectives } =
-    parseMainPanelData(mainPanel);
-
-  return {
-    hero: {
-      ...hero,
-      lore: "",
-      shortDescription,
-      description,
-      roles,
-      adjectives,
-      img2Liquipedia: img2,
-      stats,
-      responses: [],
-      responsesLiquipedia: [],
-      img1: `${SUPABASE_PUBLIC_ENDPOINT}/images/hero_icons/${hero.name}_img1.png`,
-      img2: `${SUPABASE_PUBLIC_ENDPOINT}/images/hero_icons/${hero.name}_img2.png`,
-    },
-    heroStatDetails,
-  };
-}
-
-async function main(): Promise<string[]> {
-  const logs: string[] = [];
-  let baseHeroes: BaseHero[] = [];
-  let detailedHeroes: Hero[] = [];
-  try {
-    baseHeroes = await fetchBaseHeroes();
-  } catch (error) {
-    console.error("Error fetching heroes:", error);
-    logs.push(`Error fetching heroes list: ${JSON.stringify(error)}`);
-  }
-  console.log(`Found ${baseHeroes.length} heroes`);
-
+async function fetchDetailedHeroes(baseHeroes: BaseHero[]) {
+  const detailedHeroesLogs = [];
+  const detailedHeroes = [];
+  const heroStatDetailsList = [];
   for (const baseHero of baseHeroes) {
-    let detailed;
     console.log(`Fetching details for: ${baseHero.name}`);
     try {
-      const { hero, heroStatDetails } = await fetchHeroDetails(baseHero);
-      detailed = hero;
-      console.log("detailed:", detailed);
-      console.log('heroStatDetails:', heroStatDetails);
+      const { hero, heroStatDetails } = await cheerioHelper.fetchHeroDetails(
+        baseHero
+      );
+      detailedHeroes.push(hero);
+      heroStatDetailsList.push(heroStatDetails);
     } catch (error) {
       console.error(`Failed to fetch details for ${baseHero.name}:`, error);
-      logs.push(
+      detailedHeroesLogs.push(
         `Failed to fetch details for ${baseHero.name}: ${JSON.stringify(error)}`
       );
       continue;
     }
-    detailedHeroes.push(detailed);
-    await delay(2000);
+    await delay(3333);
   }
+
+  return { detailedHeroes, heroStatDetailsList, detailedHeroesLogs };
+}
+
+async function saveHeroes(heroes: Hero[]): Promise<string[]> {
+  const logs = [];
+  try {
+    await prisma.hero.deleteMany({
+      where: { name: { in: heroes.map((hero) => hero.name) } },
+    });
+    await prisma.hero.createMany({ data: heroes });
+  } catch (error) {
+    console.error("Error saving items to database:", error);
+    logs.push(`Error saving items to database: ${JSON.stringify(error)}`);
+  }
+  return logs;
+}
+
+async function saveHeroDetails(heroDetails: HeroDetail[]): Promise<string[]> {
+  const logs = [];
+  try {
+    await prisma.heroDetail.deleteMany({
+      where: { name: { in: heroDetails.map((hero) => hero.name) } },
+    });
+    await prisma.heroDetail.createMany({ data: heroDetails });
+  } catch (error) {
+    console.error("Error saving items to database:", error);
+    logs.push(`Error saving items to database: ${JSON.stringify(error)}`);
+  }
+  
+  return logs;
+}
+
+async function uploadHeroesMedia(heroes: Hero[]): Promise<string[]> {
+  const logs: string[] = [];
+
+  for (const hero of heroes) {
+    try {
+      const img1Buffer = await getBuffer(hero.img1Liquipedia);
+      const img2Buffer = await getBuffer(hero.img2Liquipedia);
+      const dmgAudioBuffer = await getBuffer(hero.damageAudioLiquipedia);
+
+      await supabase.storage
+        .from("images")
+        .upload(`hero_icons/${hero.name}_img1.png`, img1Buffer, {
+          upsert: true,
+        });
+
+      await supabase.storage
+        .from("images")
+        .upload(`hero_icons/${hero.name}_img2.png`, img2Buffer, {
+          upsert: true,
+        });
+
+      await supabase.storage
+        .from("sounds")
+        .upload(`hero_attacks/${hero.name}_attack.mp3`, dmgAudioBuffer, {
+          upsert: true,
+        });
+
+      // Upload each response audio sequentially as well
+      for (const [index, response] of hero.responsesLiquipedia.entries()) {
+        const audioBuffer = await getBuffer(response);
+        await supabase.storage
+          .from("sounds")
+          .upload(
+            `hero_responses/${hero.name}_response${index}.mp3`,
+            audioBuffer,
+            { upsert: true }
+          );
+      }
+      await delay(3333);
+    } catch (error) {
+      console.error(`Failed to upload hero media for ${hero.name}:`, error);
+      logs.push(
+        `Failed to upload images for ${hero.name}: ${JSON.stringify(error)}`
+      );
+    }
+  }
+
+  return logs;
+}
+
+
+async function uploadCategoriesMedia(
+  heroCategories: string[]
+): Promise<string[]> {
+  const logs: string[] = [];
+  await Promise.all(
+    heroCategories.map(async (category) => {
+      let name = "";
+      if (category.includes("Strength")) {
+        name = "Strength";
+      } else if (category.includes("Agility")) {
+        name = "Agility";
+      } else if (category.includes("Intelligence")) {
+        name = "Intelligence";
+      } else {
+        name = "Universal";
+      }
+      try {
+        const imgBuffer = await getBuffer(category);
+        await supabase.storage
+          .from("images")
+          .upload(`hero_categories/${name}.png`, imgBuffer, { upsert: true });
+      } catch (error) {
+        console.error(
+          `Failed to upload category media for ${category}:`,
+          error
+        );
+        logs.push(
+          `Failed to upload category media for ${category}: ${JSON.stringify(
+            error
+          )}`
+        );
+      }
+    })
+  );
+  return logs;
+}
+
+async function main(): Promise<string[]> {
+  const logs: string[] = [];
+
+  const { baseHeroes, baseHeroesLogs, categoryImgs } =
+    await cheerioHelper.fetchBaseHeroes();
+  console.log(`Found ${baseHeroes.length} heroes`);
+  logs.push(...baseHeroesLogs);
+  const { detailedHeroes, heroStatDetailsList, detailedHeroesLogs } =
+    await fetchDetailedHeroes(baseHeroes);
+  logs.push(...detailedHeroesLogs);
+
+  logs.push(...(await uploadCategoriesMedia(categoryImgs)));
+  logs.push(...(await uploadHeroesMedia(detailedHeroes)));
+  logs.push(...(await saveHeroDetails(heroStatDetailsList)));
+  logs.push(...(await saveHeroes(detailedHeroes)));
 
   return logs;
 }

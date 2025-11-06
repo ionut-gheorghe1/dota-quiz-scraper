@@ -1,4 +1,5 @@
 export interface Hero extends BaseHero {
+  quote: string;
   lore: string;
   shortDescription: string;
   description: string;
@@ -10,6 +11,8 @@ export interface Hero extends BaseHero {
   stats: string[],
   roles: string[],
   adjectives: string[],
+  damageAudioLiquipedia: string;
+  damageAudio: string;
 }
 
 export interface BaseHero {
@@ -19,7 +22,8 @@ export interface BaseHero {
   url: string;
 }
 
-export interface HeroStatDetails {
+export interface HeroDetail {
+  name: string;
   hp: string;
   mp: string;
   armor: string;

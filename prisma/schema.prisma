@@ -8,32 +8,62 @@ datasource db {
 }
 
 model Item {
-  id        Int      @id @default(autoincrement())
-  createdAt DateTime @default(now())
-  name      String
-  cost      Int
-  img1      String
-  img2      String
-  category  String
-  url       String
-  lore      String
+  id              Int      @id @default(autoincrement())
+  createdAt       DateTime @default(now())
+  name            String
+  cost            Int
+  img1            String
+  img2            String
+  img1Liquipedia      String
+  img2Liquipedia      String
+  category        String
+  url             String
+  lore            String
   img1Liquipedia  String
   img2Liquipedia  String
   @@map("items")
 }
 
 model Hero {
-  id                Int      @id @default(autoincrement())
-  createdAt         DateTime @default(now())
-  name              String
-  img1              String
-  img2              String
-  lore              String
-  description       String
-  category          String
-  responses         String[]
+  id                  Int      @id @default(autoincrement())
+  createdAt           DateTime @default(now())
+  name                String
+  img1                String
+  img2                String
+  quote               String
+  lore                String
+  shortDescription    String
+  description         String
+  category            String
+  url                 String
+  responses           String[]
   responsesLiquipedia String[]
+  stats               String[]
+  roles               String[]
+  adjectives          String[]
+  damageAudio         String
+
   @@map("heroes")
+}
+
+model HeroDetail {
+  id                  Int      @id @default(autoincrement())
+  name                String
+  hp                  String
+  armor               String
+  magicResist         String
+  damage              String
+  projectileSpeed     String
+  attackRange         String
+  attackSpeed         String
+  animation           String
+  moveSpeed           String
+  turnRate            String
+  collisionSize       String
+  boundRadius         String
+  visionRange         String
+
+  @@map("heroDetails")
 }
 
 model Ability {

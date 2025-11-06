@@ -84,16 +84,16 @@ function getImageBig($: cheerio.CheerioAPI, tbody: cheerio.Cheerio<AnyNode>) {
   return imageBig;
 }
 
-async function uploadImage(item: Item): Promise<void> {
+async function uploadImages(item: Item): Promise<void> {
   const img1Buffer = await getBuffer(item.img1Liquipedia);
   const img2Buffer = await getBuffer(item.img2Liquipedia);
 
   await supabase.storage
     .from("images")
-    .upload(`items/${item.img1}`, img1Buffer, { upsert: true });
+    .upload(`item_icons/${item.name}_img1`, img1Buffer, { upsert: true });
   await supabase.storage
     .from("images")
-    .upload(`items/${item.img2}`, img2Buffer, { upsert: true });
+    .upload(`item_icons/${item.name}_img2`, img2Buffer, { upsert: true });
 }
 
 async function main(): Promise<string[]> {
@@ -123,20 +123,23 @@ async function main(): Promise<string[]> {
 
     const { errors, fixed } = mapToModel(detailed);
 
+    logs.push(...errors);
+    detailedItems.push(fixed);
+    await delay(3333);
+  }
+
+  await Promise.all(detailedItems.map(async item => {
     try {
-      await uploadImage(detailed);
+      await uploadImages(item);
+      await delay(3333);
     } catch (error) {
       console.error(`Failed to upload images for ${item.name}:`, error);
       logs.push(
         `Failed to upload images for ${item.name}: ${JSON.stringify(error)}`
       );
     }
-
-    logs.push(...errors);
-    detailedItems.push(fixed);
-    await delay(2000);
-  }
-
+  }))
+  
   try {
     await prisma.item.deleteMany({
       where: { name: { in: detailedItems.map((item) => item.name) } },
