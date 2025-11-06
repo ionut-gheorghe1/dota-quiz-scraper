@@ -55,11 +55,20 @@ async function saveHeroDetails(heroDetails: HeroDetail[]): Promise<string[]> {
     console.error("Error saving items to database:", error);
     logs.push(`Error saving items to database: ${JSON.stringify(error)}`);
   }
-  
+
   return logs;
 }
 
-async function uploadHeroesMedia(heroes: Hero[]): Promise<string[]> {
+async function uploadHeroesMedia(
+  heroes: Pick<
+    Hero,
+    | "name"
+    | "img1Liquipedia"
+    | "img2Liquipedia"
+    | "damageAudioLiquipedia"
+    | "responsesLiquipedia"
+  >[]
+): Promise<string[]> {
   const logs: string[] = [];
 
   for (const hero of heroes) {
@@ -71,7 +80,7 @@ async function uploadHeroesMedia(heroes: Hero[]): Promise<string[]> {
       const dmgAudioBuffer = await getBuffer(hero.damageAudioLiquipedia);
       await delay(3333);
 
-      console.log(`updating media for ${hero.name}`)
+      console.log(`updating media for ${hero.name}`);
       await supabase.storage
         .from("images")
         .upload(`hero_icons/${hero.name}_img1.png`, img1Buffer, {
@@ -113,7 +122,6 @@ async function uploadHeroesMedia(heroes: Hero[]): Promise<string[]> {
   return logs;
 }
 
-
 async function uploadCategoriesMedia(
   heroCategories: string[]
 ): Promise<string[]> {
@@ -151,7 +159,7 @@ async function uploadCategoriesMedia(
   return logs;
 }
 
-async function main(): Promise<string[]> {
+async function saveHeroData(): Promise<string[]> {
   const logs: string[] = [];
 
   const { baseHeroes, baseHeroesLogs, categoryImgs } =
@@ -162,8 +170,8 @@ async function main(): Promise<string[]> {
     await fetchDetailedHeroes(baseHeroes);
   logs.push(...detailedHeroesLogs);
 
-  logs.push(...(await uploadCategoriesMedia(categoryImgs)));
-  logs.push(...(await uploadHeroesMedia(detailedHeroes)));
+  // logs.push(...(await uploadCategoriesMedia(categoryImgs)));
+  // logs.push(...(await uploadHeroesMedia(detailedHeroes)));
   logs.push(...(await saveHeroDetails(heroStatDetailsList)));
   logs.push(...(await saveHeroes(detailedHeroes)));
 
@@ -171,5 +179,7 @@ async function main(): Promise<string[]> {
 }
 
 export default {
-  main,
+  saveHeroData,
+  uploadCategoriesMedia,
+  uploadHeroesMedia,
 };
