@@ -86,7 +86,9 @@ function getImageBig($: cheerio.CheerioAPI, tbody: cheerio.Cheerio<AnyNode>) {
 
 async function uploadImages(item: Item): Promise<void> {
   const img1Buffer = await getBuffer(item.img1Liquipedia);
+  await delay(3333);
   const img2Buffer = await getBuffer(item.img2Liquipedia);
+  await delay(3333);
 
   await supabase.storage
     .from("images")
@@ -94,6 +96,8 @@ async function uploadImages(item: Item): Promise<void> {
   await supabase.storage
     .from("images")
     .upload(`item_icons/${item.name}_img2.png`, img2Buffer, { upsert: true });
+  await delay(3333);
+
 }
 
 async function main(): Promise<string[]> {

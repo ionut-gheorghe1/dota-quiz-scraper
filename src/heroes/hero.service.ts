@@ -65,9 +65,13 @@ async function uploadHeroesMedia(heroes: Hero[]): Promise<string[]> {
   for (const hero of heroes) {
     try {
       const img1Buffer = await getBuffer(hero.img1Liquipedia);
+      await delay(3333);
       const img2Buffer = await getBuffer(hero.img2Liquipedia);
+      await delay(3333);
       const dmgAudioBuffer = await getBuffer(hero.damageAudioLiquipedia);
+      await delay(3333);
 
+      console.log(`updating media for ${hero.name}`)
       await supabase.storage
         .from("images")
         .upload(`hero_icons/${hero.name}_img1.png`, img1Buffer, {
@@ -86,7 +90,6 @@ async function uploadHeroesMedia(heroes: Hero[]): Promise<string[]> {
           upsert: true,
         });
 
-      // Upload each response audio sequentially as well
       for (const [index, response] of hero.responsesLiquipedia.entries()) {
         const audioBuffer = await getBuffer(response);
         await supabase.storage
@@ -96,6 +99,7 @@ async function uploadHeroesMedia(heroes: Hero[]): Promise<string[]> {
             audioBuffer,
             { upsert: true }
           );
+        await delay(3333);
       }
       await delay(3333);
     } catch (error) {
