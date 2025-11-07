@@ -255,7 +255,7 @@ export async function fetchHeroDetails(hero: BaseHero): Promise<{ hero: Hero; he
       adjectives,
       img2Liquipedia: img2,
       stats,
-      responses: responsesLiquipedia.map((_, idx) => `${SUPABASE_PUBLIC_ENDPOINT}/sounds/ability_sounds/${hero.name}_response${idx}.mp3`),
+      responses: responsesLiquipedia.map((_, idx) => `${SUPABASE_PUBLIC_ENDPOINT}/sounds/hero_responses/${hero.name}_response${idx}.mp3`),
       responsesLiquipedia: responsesLiquipedia,
       img1: `${SUPABASE_PUBLIC_ENDPOINT}/images/hero_icons/${hero.name}_img1.png`,
       img2: `${SUPABASE_PUBLIC_ENDPOINT}/images/hero_icons/${hero.name}_img2.png`,
