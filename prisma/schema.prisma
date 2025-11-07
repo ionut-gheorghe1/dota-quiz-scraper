@@ -42,6 +42,7 @@ model Hero {
   roles                         String[]
   adjectives                    String[]
   damageAudioLiquipedia         String
+  damageAudio                   String
 
   @@map("heroes")
 }
