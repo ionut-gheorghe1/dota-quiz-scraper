@@ -1,12 +1,12 @@
-import axios from "axios";
-import * as cheerio from "cheerio";
-import { AnyNode } from "domhandler";
-import { mapToModel, splitNameAndGold } from "./helper";
-import { ITEMS_URL, SUPABASE_PUBLIC_ENDPOINT } from "../constants";
-import { BaseItem, Item } from "./item.model";
-import { prisma } from "../lib/prisma";
-import supabase from "../supabase";
-import { getBuffer, getTrueUrl, delay } from "../common-helper";
+import axios from 'axios';
+import * as cheerio from 'cheerio';
+import { AnyNode } from 'domhandler';
+import { mapToModel, splitNameAndGold } from './helper';
+import { ITEMS_URL, SUPABASE_PUBLIC_ENDPOINT } from '../constants';
+import { BaseItem, Item } from './item.model';
+import { prisma } from '../lib/prisma';
+import supabase from '../supabase';
+import { getBuffer, getTrueUrl, delay } from '../common-helper';
 
 async function fetchBaseItems(): Promise<BaseItem[]> {
   const { data: html } = await axios.get(ITEMS_URL);
@@ -14,20 +14,20 @@ async function fetchBaseItems(): Promise<BaseItem[]> {
   const $ = cheerio.load(html);
   const items: BaseItem[] = [];
 
-  $(".itemlist").each((_, el) => {
-    const category = $(el).prev().text().trim().split("[")[0];
+  $('.itemlist').each((_, el) => {
+    const category = $(el).prev().text().trim().split('[')[0];
 
     $(el)
-      .find("a")
+      .find('a')
       .filter((_, a) => {
-        const name = $(a).attr("title")?.trim() || "";
-        return name !== "Gold" && name.includes("(") && name.includes(")");
+        const name = $(a).attr('title')?.trim() || '';
+        return name !== 'Gold' && name.includes('(') && name.includes(')');
       })
       .each((_, a) => {
-        const nameAndGold = $(a).attr("title")?.trim();
-        const { name, gold } = splitNameAndGold(nameAndGold || "");
-        const img = $(a).find("img").attr("src");
-        const href = $(a).attr("href");
+        const nameAndGold = $(a).attr('title')?.trim();
+        const { name, gold } = splitNameAndGold(nameAndGold || '');
+        const img = $(a).find('img').attr('src');
+        const href = $(a).attr('href');
 
         if (name && img && href) {
           const item = {
@@ -50,7 +50,7 @@ async function fetchItemDetails(item: BaseItem): Promise<Item> {
 
   const $ = cheerio.load(html);
 
-  const table = $(".fo-nttax-infobox-wrapper");
+  const table = $('.fo-nttax-infobox-wrapper');
   const tbody = $($(table).children()[0]);
 
   const img2Liquipedia = getImageBig($, tbody);
@@ -71,11 +71,11 @@ function getLore($: cheerio.CheerioAPI, tbody: cheerio.Cheerio<AnyNode>) {
 }
 
 function getImageBig($: cheerio.CheerioAPI, tbody: cheerio.Cheerio<AnyNode>) {
-  let imageBig = "";
+  let imageBig = '';
   const trImage = $(tbody.children()[1]);
   $(trImage).each((_, a) => {
-    const img = $(a).find("img").attr("src");
-    const href = $(a).find("a").attr("href");
+    const img = $(a).find('img').attr('src');
+    const href = $(a).find('a').attr('href');
 
     if (img && href) {
       imageBig = getTrueUrl(img);
@@ -85,7 +85,7 @@ function getImageBig($: cheerio.CheerioAPI, tbody: cheerio.Cheerio<AnyNode>) {
 }
 
 async function uploadImages(
-  item: Pick<Item, "name" | "img1Liquipedia" | "img2Liquipedia">,
+  item: Pick<Item, 'name' | 'img1Liquipedia' | 'img2Liquipedia'>,
 ): Promise<void> {
   const img1Buffer = await getBuffer(item.img1Liquipedia);
   await delay(3333);
@@ -93,16 +93,16 @@ async function uploadImages(
   await delay(3333);
 
   await supabase.storage
-    .from("images")
+    .from('images')
     .upload(`item_icons/${item.name}_img1.png`, img1Buffer, { upsert: true });
   await supabase.storage
-    .from("images")
+    .from('images')
     .upload(`item_icons/${item.name}_img2.png`, img2Buffer, { upsert: true });
   await delay(3333);
 }
 
 async function uploadMedia(
-  items: Pick<Item, "name" | "img1Liquipedia" | "img2Liquipedia">[],
+  items: Pick<Item, 'name' | 'img1Liquipedia' | 'img2Liquipedia'>[],
 ): Promise<string[]> {
   const logs: string[] = [];
   await Promise.all(
@@ -112,9 +112,7 @@ async function uploadMedia(
         await delay(3333);
       } catch (error) {
         console.error(`Failed to upload images for ${item.name}:`, error);
-        logs.push(
-          `Failed to upload images for ${item.name}: ${JSON.stringify(error)}`,
-        );
+        logs.push(`Failed to upload images for ${item.name}: ${JSON.stringify(error)}`);
       }
     }),
   );
@@ -127,7 +125,7 @@ async function saveItems(): Promise<string[]> {
   try {
     items = await fetchBaseItems();
   } catch (error) {
-    console.error("Failed to fetch item list:", error);
+    console.error('Failed to fetch item list:', error);
     logs.push(`Failed to fetch item list: ${JSON.stringify(error)}`);
   }
   console.log(`Found ${items.length} items`);
@@ -140,9 +138,7 @@ async function saveItems(): Promise<string[]> {
       detailed = await fetchItemDetails(item);
     } catch (error) {
       console.error(`Failed to fetch details for ${item.name}:`, error);
-      logs.push(
-        `Failed to fetch details for ${item.name}: ${JSON.stringify(error)}`,
-      );
+      logs.push(`Failed to fetch details for ${item.name}: ${JSON.stringify(error)}`);
       continue;
     }
 
@@ -159,7 +155,7 @@ async function saveItems(): Promise<string[]> {
     });
     await prisma.item.createMany({ data: detailedItems });
   } catch (error) {
-    console.error("Error saving items to database:", error);
+    console.error('Error saving items to database:', error);
     logs.push(`Error saving items to database: ${JSON.stringify(error)}`);
   }
 
