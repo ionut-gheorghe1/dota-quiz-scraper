@@ -51,6 +51,7 @@ model HeroDetail {
   id                  Int      @id @default(autoincrement())
   name                String
   hp                  String
+  mp                  String
   armor               String
   magicResist         String
   damage              String
