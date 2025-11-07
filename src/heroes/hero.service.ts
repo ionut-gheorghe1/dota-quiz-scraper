@@ -110,7 +110,6 @@ async function uploadHeroesMedia(
           );
         await delay(3333);
       }
-      await delay(3333);
     } catch (error) {
       console.error(`Failed to upload hero media for ${hero.name}:`, error);
       logs.push(
@@ -170,8 +169,6 @@ async function saveHeroData(): Promise<string[]> {
     await fetchDetailedHeroes(baseHeroes);
   logs.push(...detailedHeroesLogs);
 
-  // logs.push(...(await uploadCategoriesMedia(categoryImgs)));
-  // logs.push(...(await uploadHeroesMedia(detailedHeroes)));
   logs.push(...(await saveHeroDetails(heroStatDetailsList)));
   logs.push(...(await saveHeroes(detailedHeroes)));
 
