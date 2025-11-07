@@ -13,8 +13,14 @@
   "description": "",
   "devDependencies": {
     "@types/node": "^24.7.1",
+    "@typescript-eslint/eslint-plugin": "^8.46.3",
+    "@typescript-eslint/parser": "^8.46.3",
     "concurrently": "^9.2.1",
+    "eslint": "^9.39.1",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-prettier": "^5.5.4",
     "nodemon": "^3.1.10",
+    "prettier": "^3.6.2",
     "prisma": "^6.17.0",
     "ts-node": "^10.9.2",
     "typescript": "^5.9.3"

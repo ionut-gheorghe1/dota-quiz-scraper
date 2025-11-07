@@ -85,7 +85,7 @@ function getImageBig($: cheerio.CheerioAPI, tbody: cheerio.Cheerio<AnyNode>) {
 }
 
 async function uploadImages(
-  item: Pick<Item, "name" | "img1Liquipedia" | "img2Liquipedia">
+  item: Pick<Item, "name" | "img1Liquipedia" | "img2Liquipedia">,
 ): Promise<void> {
   const img1Buffer = await getBuffer(item.img1Liquipedia);
   await delay(3333);
@@ -102,7 +102,7 @@ async function uploadImages(
 }
 
 async function uploadMedia(
-  items: Pick<Item, "name" | "img1Liquipedia" | "img2Liquipedia">[]
+  items: Pick<Item, "name" | "img1Liquipedia" | "img2Liquipedia">[],
 ): Promise<string[]> {
   const logs: string[] = [];
   await Promise.all(
@@ -113,10 +113,10 @@ async function uploadMedia(
       } catch (error) {
         console.error(`Failed to upload images for ${item.name}:`, error);
         logs.push(
-          `Failed to upload images for ${item.name}: ${JSON.stringify(error)}`
+          `Failed to upload images for ${item.name}: ${JSON.stringify(error)}`,
         );
       }
-    })
+    }),
   );
   return logs;
 }
@@ -141,7 +141,7 @@ async function saveItems(): Promise<string[]> {
     } catch (error) {
       console.error(`Failed to fetch details for ${item.name}:`, error);
       logs.push(
-        `Failed to fetch details for ${item.name}: ${JSON.stringify(error)}`
+        `Failed to fetch details for ${item.name}: ${JSON.stringify(error)}`,
       );
       continue;
     }

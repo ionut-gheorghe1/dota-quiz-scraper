@@ -5,77 +5,97 @@ import * as cheerio from "cheerio";
 import { getTrueUrl } from "../common-helper";
 import { AnyNode } from "domhandler";
 
-
 export function parseRoles(rolesText: string): string[] {
-    const split = rolesText.split('Roles:')[1].trim();
-    return rolesText.split('  ');
+  const split = rolesText.split("Roles:")[1].trim();
+  return rolesText.split("  ");
 }
 
 export function parseAdjectives(adjectivesText: string): string[] {
-    const split = adjectivesText.split('Adjectives')[1].trim();
-    const withoutLegs = split.split('Legs')[0].trim();
-    const adjectives = withoutLegs.split(', ');
-    return adjectives;
+  const split = adjectivesText.split("Adjectives")[1].trim();
+  const withoutLegs = split.split("Legs")[0].trim();
+  const adjectives = withoutLegs.split(", ");
+  return adjectives;
 }
 
 export function parseArmor(armorText: string): string {
-    const armorValue = armorText.trim().split('Armor')[0].trim();
-    return armorValue;
+  const armorValue = armorText.trim().split("Armor")[0].trim();
+  return armorValue;
 }
 
 export function parseArmorResist(magicResistText: string): string {
-    const magicResistValue = magicResistText.trim().split('Magic Resist')[0].trim();
-    return magicResistValue;
+  const magicResistValue = magicResistText
+    .trim()
+    .split("Magic Resist")[0]
+    .trim();
+  return magicResistValue;
 }
 
 export function parseProjectileSpeed(projectileSpeedText: string): string {
-    const projectileSpeedValue = projectileSpeedText.trim().split('Projectile Speed')[0].trim();
-    return projectileSpeedValue;
+  const projectileSpeedValue = projectileSpeedText
+    .trim()
+    .split("Projectile Speed")[0]
+    .trim();
+  return projectileSpeedValue;
 }
 
 export function parseAttackRange(attackRangeText: string): string {
-    const attackRangeValue = attackRangeText.trim().split('Attack Range')[0].trim();
-    return attackRangeValue;
+  const attackRangeValue = attackRangeText
+    .trim()
+    .split("Attack Range")[0]
+    .trim();
+  return attackRangeValue;
 }
 
 export function parseAttackSpeed(attackSpeedText: string): string {
-    const attackSpeedValue = attackSpeedText.trim().split('Attack Speed')[0].trim();
-    return attackSpeedValue;
+  const attackSpeedValue = attackSpeedText
+    .trim()
+    .split("Attack Speed")[0]
+    .trim();
+  return attackSpeedValue;
 }
 
 export function parseAnimation(animationText: string): string {
-    const animationValue = animationText.trim().split('Animation')[0].trim();
-    return animationValue;
+  const animationValue = animationText.trim().split("Animation")[0].trim();
+  return animationValue;
 }
 
 export function parseMoveSpeed(moveSpeedText: string): string {
-    const moveSpeedValue = moveSpeedText.trim().split('Link')[0].trim();
-    return moveSpeedValue;
+  const moveSpeedValue = moveSpeedText.trim().split("Link")[0].trim();
+  return moveSpeedValue;
 }
 
 export function parseTurnRate(turnRateText: string): string {
-    const turnRateValue = turnRateText.trim().split('Turn Rate')[0].trim();
-    return turnRateValue;
+  const turnRateValue = turnRateText.trim().split("Turn Rate")[0].trim();
+  return turnRateValue;
 }
 
 export function parseCollisionSize(collisionSizeText: string): string {
-    const collisionSizeValue = collisionSizeText.trim().split('Collision Size')[0].trim();
-    return collisionSizeValue;
+  const collisionSizeValue = collisionSizeText
+    .trim()
+    .split("Collision Size")[0]
+    .trim();
+  return collisionSizeValue;
 }
 
 export function parseBoundRadius(boundRadiusText: string): string {
-    const boundRadiusValue = boundRadiusText.trim().split('Bound Radius')[0].trim();
-    return boundRadiusValue;
+  const boundRadiusValue = boundRadiusText
+    .trim()
+    .split("Bound Radius")[0]
+    .trim();
+  return boundRadiusValue;
 }
 
 export function parseVisionRange(visionRangeText: string): string {
-    const visionRangeValue = visionRangeText.trim().split('Vision Range')[0].trim();
-    return visionRangeValue;
+  const visionRangeValue = visionRangeText
+    .trim()
+    .split("Vision Range")[0]
+    .trim();
+  return visionRangeValue;
 }
 
 export function parseQuote(quoteText: string): string {
-    const quoteValue = quoteText.trim().split('Link')[0].trim();
-    return quoteValue;
+  const quoteValue = quoteText.trim().split("Link")[0].trim();
+  return quoteValue;
 }
 
 export async function fetchBaseHeroes(): Promise<{
@@ -128,7 +148,10 @@ export async function fetchBaseHeroes(): Promise<{
   return { baseHeroes, baseHeroesLogs, categoryImgs };
 }
 
-export function parseRightPanelData(heroName: string, rightPanel: cheerio.Cheerio<AnyNode>): {
+export function parseRightPanelData(
+  heroName: string,
+  rightPanel: cheerio.Cheerio<AnyNode>,
+): {
   heroStatDetails: HeroDetail;
   img2: string;
   stats: string[];
@@ -235,7 +258,7 @@ export async function parseResponses(hero: BaseHero): Promise<string[]> {
 }
 
 export async function fetchHeroDetails(
-  hero: BaseHero
+  hero: BaseHero,
 ): Promise<{ hero: Hero; heroStatDetails: HeroDetail }> {
   const { data: html } = await axios.get(hero.url);
   const $ = cheerio.load(html);
@@ -243,8 +266,10 @@ export async function fetchHeroDetails(
   const mainContent = mainContentWrapper.children(".mw-content-ltr").first();
   const rightPanel = mainContent.children("div").first().next();
   const mainPanel = mainContent.children(".table-responsive").first();
-  const { img2, stats, damageAudioSrc, heroStatDetails } =
-    parseRightPanelData(hero.name, rightPanel);
+  const { img2, stats, damageAudioSrc, heroStatDetails } = parseRightPanelData(
+    hero.name,
+    rightPanel,
+  );
   const { shortDescription, description, roles, adjectives } =
     parseMainPanelData(mainPanel);
   const quote = $(".quote");
@@ -269,7 +294,7 @@ export async function fetchHeroDetails(
       stats,
       responses: responsesLiquipedia.map(
         (_, idx) =>
-          `${SUPABASE_PUBLIC_ENDPOINT}/sounds/ability_sounds/${hero.name}_response${idx}.mp3`
+          `${SUPABASE_PUBLIC_ENDPOINT}/sounds/ability_sounds/${hero.name}_response${idx}.mp3`,
       ),
       responsesLiquipedia: responsesLiquipedia,
       img1: `${SUPABASE_PUBLIC_ENDPOINT}/images/hero_icons/${hero.name}_img1.png`,

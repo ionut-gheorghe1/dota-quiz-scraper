@@ -12,15 +12,14 @@ async function fetchDetailedHeroes(baseHeroes: BaseHero[]) {
   for (const baseHero of baseHeroes) {
     console.log(`Fetching details for: ${baseHero.name}`);
     try {
-      const { hero, heroStatDetails } = await cheerioHelper.fetchHeroDetails(
-        baseHero
-      );
+      const { hero, heroStatDetails } =
+        await cheerioHelper.fetchHeroDetails(baseHero);
       detailedHeroes.push(hero);
       heroStatDetailsList.push(heroStatDetails);
     } catch (error) {
       console.error(`Failed to fetch details for ${baseHero.name}:`, error);
       detailedHeroesLogs.push(
-        `Failed to fetch details for ${baseHero.name}: ${JSON.stringify(error)}`
+        `Failed to fetch details for ${baseHero.name}: ${JSON.stringify(error)}`,
       );
       continue;
     }
@@ -67,7 +66,7 @@ async function uploadHeroesMedia(
     | "img2Liquipedia"
     | "damageAudioLiquipedia"
     | "responsesLiquipedia"
-  >[]
+  >[],
 ): Promise<string[]> {
   const logs: string[] = [];
 
@@ -106,14 +105,14 @@ async function uploadHeroesMedia(
           .upload(
             `hero_responses/${hero.name}_response${index}.mp3`,
             audioBuffer,
-            { upsert: true }
+            { upsert: true },
           );
         await delay(3333);
       }
     } catch (error) {
       console.error(`Failed to upload hero media for ${hero.name}:`, error);
       logs.push(
-        `Failed to upload images for ${hero.name}: ${JSON.stringify(error)}`
+        `Failed to upload images for ${hero.name}: ${JSON.stringify(error)}`,
       );
     }
   }
@@ -122,7 +121,7 @@ async function uploadHeroesMedia(
 }
 
 async function uploadCategoriesMedia(
-  heroCategories: string[]
+  heroCategories: string[],
 ): Promise<string[]> {
   const logs: string[] = [];
   await Promise.all(
@@ -145,15 +144,15 @@ async function uploadCategoriesMedia(
       } catch (error) {
         console.error(
           `Failed to upload category media for ${category}:`,
-          error
+          error,
         );
         logs.push(
           `Failed to upload category media for ${category}: ${JSON.stringify(
-            error
-          )}`
+            error,
+          )}`,
         );
       }
-    })
+    }),
   );
   return logs;
 }

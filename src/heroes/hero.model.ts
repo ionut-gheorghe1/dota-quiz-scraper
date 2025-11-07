@@ -8,9 +8,9 @@ export interface Hero extends BaseHero {
   img2: string;
   responses: string[];
   responsesLiquipedia: string[];
-  stats: string[],
-  roles: string[],
-  adjectives: string[],
+  stats: string[];
+  roles: string[];
+  adjectives: string[];
   damageAudioLiquipedia: string;
   damageAudio: string;
 }

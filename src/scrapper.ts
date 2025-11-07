@@ -18,7 +18,7 @@ async function exec() {
   }
 
   require("fs").writeFile("logs.json", JSON.stringify(logs), (err: unknown) =>
-    console.log(err)
+    console.log(err),
   );
 }
 
@@ -26,7 +26,7 @@ export async function saveHeroes() {
   const logs = [];
   logs.push(...(await heroService.saveHeroData()));
   require("fs").writeFile("logs.json", JSON.stringify(logs), (err: unknown) =>
-    console.log(err)
+    console.log(err),
   );
 }
 
@@ -34,7 +34,7 @@ export async function saveItems() {
   const logs = [];
   logs.push(...(await itemService.saveItems()));
   require("fs").writeFile("logs.json", JSON.stringify(logs), (err: unknown) =>
-    console.log(err)
+    console.log(err),
   );
 }
 
@@ -46,7 +46,7 @@ export async function uploadHeroesMedia() {
   }
 
   require("fs").writeFile("logs.json", JSON.stringify(logs), (err: unknown) =>
-    console.log(err)
+    console.log(err),
   );
 }
 
@@ -58,7 +58,7 @@ export async function uploadItemsMedia() {
   }
 
   require("fs").writeFile("logs.json", JSON.stringify(logs), (err: unknown) =>
-    console.log(err)
+    console.log(err),
   );
 }
 
@@ -67,7 +67,7 @@ export async function saveData() {
   logs.push(...(await heroService.saveHeroData()));
   logs.push(...(await itemService.saveItems()));
   require("fs").writeFile("logs.json", JSON.stringify(logs), (err: unknown) =>
-    console.log(err)
+    console.log(err),
   );
 }
 
@@ -83,6 +83,6 @@ export async function uploadMedia() {
   }
 
   require("fs").writeFile("logs.json", JSON.stringify(logs), (err: unknown) =>
-    console.log(err)
+    console.log(err),
   );
 }
