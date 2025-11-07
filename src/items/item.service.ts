@@ -96,17 +96,18 @@ async function uploadImages(item: Pick<Item, 'name' | 'img1Liquipedia' | 'img2Li
 
 async function uploadMedia(items: Pick<Item, 'name' | 'img1Liquipedia' | 'img2Liquipedia'>[]): Promise<string[]> {
   const logs: string[] = [];
-  await Promise.all(
-    items.map(async (item) => {
-      try {
-        await uploadImages(item);
-        await delay(3333);
-      } catch (error) {
-        console.error(`Failed to upload images for ${item.name}:`, error);
-        logs.push(`Failed to upload images for ${item.name}: ${JSON.stringify(error)}`);
-      }
-    }),
-  );
+
+  for (const item of items) {
+    try {
+      console.log(`Uploading media for ${item.name}`);
+      await uploadImages(item);
+      await delay(3333);
+    } catch (error) {
+      console.error(`Failed to upload images for ${item.name}:`, error);
+      logs.push(`Failed to upload images for ${item.name}: ${JSON.stringify(error)}`);
+    }
+  }
+
   return logs;
 }
 
