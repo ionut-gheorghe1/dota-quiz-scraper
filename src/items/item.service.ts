@@ -84,26 +84,18 @@ function getImageBig($: cheerio.CheerioAPI, tbody: cheerio.Cheerio<AnyNode>) {
   return imageBig;
 }
 
-async function uploadImages(
-  item: Pick<Item, 'name' | 'img1Liquipedia' | 'img2Liquipedia'>,
-): Promise<void> {
+async function uploadImages(item: Pick<Item, 'name' | 'img1Liquipedia' | 'img2Liquipedia'>): Promise<void> {
   const img1Buffer = await getBuffer(item.img1Liquipedia);
   await delay(3333);
   const img2Buffer = await getBuffer(item.img2Liquipedia);
   await delay(3333);
 
-  await supabase.storage
-    .from('images')
-    .upload(`item_icons/${item.name}_img1.png`, img1Buffer, { upsert: true });
-  await supabase.storage
-    .from('images')
-    .upload(`item_icons/${item.name}_img2.png`, img2Buffer, { upsert: true });
+  await supabase.storage.from('images').upload(`item_icons/${item.name}_img1.png`, img1Buffer, { upsert: true });
+  await supabase.storage.from('images').upload(`item_icons/${item.name}_img2.png`, img2Buffer, { upsert: true });
   await delay(3333);
 }
 
-async function uploadMedia(
-  items: Pick<Item, 'name' | 'img1Liquipedia' | 'img2Liquipedia'>[],
-): Promise<string[]> {
+async function uploadMedia(items: Pick<Item, 'name' | 'img1Liquipedia' | 'img2Liquipedia'>[]): Promise<string[]> {
   const logs: string[] = [];
   await Promise.all(
     items.map(async (item) => {

@@ -32,11 +32,7 @@ export default defineConfig([
       prettier,
     },
 
-    extends: compat.extends(
-      'eslint:recommended',
-      'plugin:@typescript-eslint/recommended',
-      'plugin:prettier/recommended',
-    ),
+    extends: compat.extends('eslint:recommended', 'plugin:@typescript-eslint/recommended', 'plugin:prettier/recommended'),
 
     rules: {
       'prettier/prettier': 'error',

@@ -226,19 +226,14 @@ export async function parseResponses(hero: BaseHero): Promise<string[]> {
   return responses;
 }
 
-export async function fetchHeroDetails(
-  hero: BaseHero,
-): Promise<{ hero: Hero; heroStatDetails: HeroDetail }> {
+export async function fetchHeroDetails(hero: BaseHero): Promise<{ hero: Hero; heroStatDetails: HeroDetail }> {
   const { data: html } = await axios.get(hero.url);
   const $ = cheerio.load(html);
   const mainContentWrapper = $('#mw-content-text');
   const mainContent = mainContentWrapper.children('.mw-content-ltr').first();
   const rightPanel = mainContent.children('div').first().next();
   const mainPanel = mainContent.children('.table-responsive').first();
-  const { img2, stats, damageAudioSrc, heroStatDetails } = parseRightPanelData(
-    hero.name,
-    rightPanel,
-  );
+  const { img2, stats, damageAudioSrc, heroStatDetails } = parseRightPanelData(hero.name, rightPanel);
   const { shortDescription, description, roles, adjectives } = parseMainPanelData(mainPanel);
   const quote = $('.quote');
   const quoteText = parseQuote(quote.text());
@@ -260,10 +255,7 @@ export async function fetchHeroDetails(
       adjectives,
       img2Liquipedia: img2,
       stats,
-      responses: responsesLiquipedia.map(
-        (_, idx) =>
-          `${SUPABASE_PUBLIC_ENDPOINT}/sounds/ability_sounds/${hero.name}_response${idx}.mp3`,
-      ),
+      responses: responsesLiquipedia.map((_, idx) => `${SUPABASE_PUBLIC_ENDPOINT}/sounds/ability_sounds/${hero.name}_response${idx}.mp3`),
       responsesLiquipedia: responsesLiquipedia,
       img1: `${SUPABASE_PUBLIC_ENDPOINT}/images/hero_icons/${hero.name}_img1.png`,
       img2: `${SUPABASE_PUBLIC_ENDPOINT}/images/hero_icons/${hero.name}_img2.png`,

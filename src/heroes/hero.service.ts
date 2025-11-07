@@ -17,9 +17,7 @@ async function fetchDetailedHeroes(baseHeroes: BaseHero[]) {
       heroStatDetailsList.push(heroStatDetails);
     } catch (error) {
       console.error(`Failed to fetch details for ${baseHero.name}:`, error);
-      detailedHeroesLogs.push(
-        `Failed to fetch details for ${baseHero.name}: ${JSON.stringify(error)}`,
-      );
+      detailedHeroesLogs.push(`Failed to fetch details for ${baseHero.name}: ${JSON.stringify(error)}`);
       continue;
     }
     await delay(3333);
@@ -58,10 +56,7 @@ async function saveHeroDetails(heroDetails: HeroDetail[]): Promise<string[]> {
 }
 
 async function uploadHeroesMedia(
-  heroes: Pick<
-    Hero,
-    'name' | 'img1Liquipedia' | 'img2Liquipedia' | 'damageAudioLiquipedia' | 'responsesLiquipedia'
-  >[],
+  heroes: Pick<Hero, 'name' | 'img1Liquipedia' | 'img2Liquipedia' | 'damageAudioLiquipedia' | 'responsesLiquipedia'>[],
 ): Promise<string[]> {
   const logs: string[] = [];
 
@@ -83,19 +78,15 @@ async function uploadHeroesMedia(
         upsert: true,
       });
 
-      await supabase.storage
-        .from('sounds')
-        .upload(`hero_attacks/${hero.name}_attack.mp3`, dmgAudioBuffer, {
-          upsert: true,
-        });
+      await supabase.storage.from('sounds').upload(`hero_attacks/${hero.name}_attack.mp3`, dmgAudioBuffer, {
+        upsert: true,
+      });
 
       for (const [index, response] of hero.responsesLiquipedia.entries()) {
         const audioBuffer = await getBuffer(response);
-        await supabase.storage
-          .from('sounds')
-          .upload(`hero_responses/${hero.name}_response${index}.mp3`, audioBuffer, {
-            upsert: true,
-          });
+        await supabase.storage.from('sounds').upload(`hero_responses/${hero.name}_response${index}.mp3`, audioBuffer, {
+          upsert: true,
+        });
         await delay(3333);
       }
     } catch (error) {
@@ -113,8 +104,7 @@ async function saveHeroData(): Promise<string[]> {
   const { baseHeroes, baseHeroesLogs } = await cheerioHelper.fetchBaseHeroes();
   console.log(`Found ${baseHeroes.length} heroes`);
   logs.push(...baseHeroesLogs);
-  const { detailedHeroes, heroStatDetailsList, detailedHeroesLogs } =
-    await fetchDetailedHeroes(baseHeroes);
+  const { detailedHeroes, heroStatDetailsList, detailedHeroesLogs } = await fetchDetailedHeroes(baseHeroes);
   logs.push(...detailedHeroesLogs);
 
   logs.push(...(await saveHeroDetails(heroStatDetailsList)));
