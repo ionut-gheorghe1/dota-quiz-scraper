@@ -1,164 +1,85 @@
 import axios from 'axios';
 import * as cheerio from 'cheerio';
 import { AbilityType, AghanimUpgradeType, AudioType, ExtraAbilityType, SpellCostType, SpellTraitType, Ability } from './ability.model';
+import { Element } from 'domhandler';
+import { SUPABASE_PUBLIC_ENDPOINT } from '../constants';
 
-export async function fetchAbilityDetails(): Promise<Ability> {
+export function parseAudioURL(url: string, name: string, index: number) {
+  return `${SUPABASE_PUBLIC_ENDPOINT}/sounds/ability_sounds/${name}_sound${index}/mp3`;
+}
+
+export async function fetchHeroAbilities() {
   const { data: html } = await axios.get('https://liquipedia.net/dota2/Chaos_Knight');
 
   const $ = cheerio.load(html);
-  //const myDiv = $('#Abilities').parent().next().next().children().first().children().first();
-  const myDiv = $('#Abilities').parent().find('.table');
-  console.log(myDiv.attr('class'));
+  const result: Ability[] = [];
+  const elements = $('#Abilities').parent().nextAll('.spellcard-wrapper').toArray();
 
+  for (const el of elements) {
+    const ability = await fetchAbilityDetails($(el), $);
+    result.push(ability);
+  }
+  return result;
+}
+
+export async function fetchAbilityDetails(myDiv: cheerio.Cheerio<Element>, $: cheerio.CheerioAPI): Promise<Ability> {
   // reach the ability name div (first big div)
-  const secondDiv = myDiv.children().first();
-  const thirdDiv = secondDiv.children().first();
-  const firstBigDiv = thirdDiv.children().first();
+  const firstBigDiv = myDiv.children().first().children().first().children().first().children().first().children().first();
 
   // select the individual divs for each of my elements
   const defaultHotkeyDiv = firstBigDiv.children().first();
   const legacyHotkeyDiv = defaultHotkeyDiv.next();
   const abilityNameDiv = legacyHotkeyDiv.next();
-  const audioDiv = abilityNameDiv.next();
+  const spellAudiosDiv = abilityNameDiv.next();
 
   const defaultHotkeyValue = defaultHotkeyDiv.children('span').text();
-  console.log(defaultHotkeyValue);
-
   const legacyHotkeyValue = legacyHotkeyDiv.children('span').text();
-  const abilityNameValue = abilityNameDiv.text();
-  const spellSounds: AudioType[] = [];
+  const nameValue = abilityNameDiv.text();
+  const spellAudiosLiquipedia: string[] = [];
+  const spellAudios: string[] = [];
 
-  audioDiv.children().each((_, el) => {
-    const liElement = $(el);
-    const audioSrc = liElement.children('source').attr('src') || '';
-    spellSounds.push({
-      audioSrc: audioSrc,
-    });
+  spellAudiosDiv.children('span').each((_, el) => {
+    const url = $(el).find('source').attr('src') || '';
+    spellAudiosLiquipedia.push(url);
+    spellAudios.push(parseAudioURL(url, nameValue, _));
   });
 
   // second big div
   const secondBigDiv = firstBigDiv.next();
-  const abilityTypes: AbilityType[] = [];
-
-  secondBigDiv.children().each((_, el) => {
-    const liElement = $(el);
-    const typeName = liElement.children('span').text();
-    const typeValue = liElement.children('.spelltad_value').text();
-    abilityTypes.push({
-      type: typeName,
-      value: typeValue,
-    });
-  });
+  const innerDiv = secondBigDiv.children().first();
+  const typeValue = innerDiv.children('.spelltad_value').text() || '';
+  const affectsValue = innerDiv.next().children('.spelltad_value').text() || '';
+  const damageValue = innerDiv.next().next().children('.spelltad_value').text() || '';
 
   // third big div
   const thirdBigDiv = secondBigDiv.next();
 
-  const abilityDiv = thirdBigDiv.children().first();
-  const abilityDescriptionDiv = abilityDiv.next();
+  const imgDiv = thirdBigDiv.children().first();
+  const descriptionDiv = imgDiv.next();
 
-  const abilitySrc = abilityDiv.children('img').attr('src') || '';
-  const abilityDescription = abilityDescriptionDiv.text();
+  const imgSrc = imgDiv.find('img').attr('src') || '';
+  const descriptionValue = descriptionDiv.text();
+  const loreDiv = thirdBigDiv.siblings('.spelllore');
+  const loreValue = loreDiv.text();
 
-  // fourth big div
-  const fourthBigDiv = thirdBigDiv.next();
-
-  const spellTraits: SpellTraitType[] = [];
-
-  fourthBigDiv.children().each((_, el) => {
-    const liElement = $(el);
-    const liElementName = liElement.children('a').text();
-    const liElementValue = liElement.text().trim();
-    spellTraits.push({
-      name: liElementName,
-      value: liElementValue,
-    });
-  });
-
-  //fifth big div
-  const fifthBigDiv = fourthBigDiv.next();
-  fifthBigDiv.children().each((_, el) => {
-    const liElement = $(el);
-    const liElementName = liElement.children().first().text();
-    const liElementValue = liElement.text().trim();
-    spellTraits.push({
-      name: liElementName,
-      value: liElementValue,
-    });
-  });
-
-  //sixth big div
-  const sixthBigDiv = fifthBigDiv.next();
-  const extraAbilityDescriptions: ExtraAbilityType[] = [];
-
-  extraAbilityDescriptions.push({
-    imageSrc: sixthBigDiv.children('img').attr('src') || '',
-    additionalEffectDescription: sixthBigDiv.children().last().text().trim(),
-  });
-
-  //seventh big div
-  const seventhBigDiv = sixthBigDiv.next();
-  seventhBigDiv.children().each((_, el) => {
-    const liElement = $(el);
-    const liElementName = liElement.children().first().text().trim();
-    const liElementValue = liElement.text();
-    extraAbilityDescriptions.push({
-      additionalEffectName: liElementName,
-      additionalEffectValue: liElementValue,
-    });
-  });
-
-  // eighth big div
-  const eighthBigDiv = seventhBigDiv.next();
-  const aghanimUpgrade: AghanimUpgradeType[] = [];
-  aghanimUpgrade.push({
-    imageSrc: eighthBigDiv.children('img').attr('src') || '',
-    nameOfUprade: eighthBigDiv.children('span').text(),
-    additionalEffectDescription: eighthBigDiv.children().last().text().trim(),
-  });
-
-  // ninth big div
-  const ninthBigDiv = eighthBigDiv.next();
-  ninthBigDiv.children().each((_, el) => {
-    const liElement = $(el);
-    const liElementName = liElement.children().first().text().trim();
-    const liElementUpgradableName = liElement.children().next().attr('title');
-    const liElementUpgradableImg = liElement.children('img').attr('src');
-    const liElementValue = liElement.children().last().text().trim();
-    aghanimUpgrade.push({
-      upgradable: liElementName,
-      byWhat: liElementUpgradableName,
-      byWhatSrc: liElementUpgradableImg,
-      value: liElementValue,
-    });
-  });
-
-  //tenth big div
-  const tenthBigDiv = ninthBigDiv.next();
-  const spellCost: SpellCostType[] = [
-    {
-      cooldownSrc: tenthBigDiv.children().first().children('img').attr('src') || '',
-      cooldowns: tenthBigDiv.children('.spellcost_value').text(),
-      manaCostSrc: tenthBigDiv.find('.spellcost_icon').children('img').attr('src') || '',
-      manaCost: tenthBigDiv.find('.spellcost_value').text().trim(),
-    },
-  ];
-
-  //eleventh big div
-  const eleventhBigDiv = tenthBigDiv.next();
-  const spellQuote = eleventhBigDiv.text();
+  const spellCostDiv = loreDiv.prev();
+  const cooldownValue = spellCostDiv.find('.spellcost_value').first().text() || '';
+  const manaCostValue = spellCostDiv.find('.spellcost_value').first().next().text() || '';
 
   return {
     defaultHotkey: defaultHotkeyValue,
     legacyHotkey: legacyHotkeyValue,
-    abilityName: abilityNameValue,
-    spellSounds: spellSounds,
-    abilityTypes: abilityTypes,
-    abilitySrc: abilitySrc,
-    abilityDescription: abilityDescription,
-    spellTraits: spellTraits,
-    ExtraAbilityDescriptions: extraAbilityDescriptions,
-    aghanimUpgrade: aghanimUpgrade,
-    spellCost: spellCost,
-    spellQuote: spellQuote,
+    name: nameValue,
+    spellAudiosLiquipedia: spellAudiosLiquipedia,
+    spellAudios: spellAudios,
+    type: typeValue,
+    affects: affectsValue,
+    damage: damageValue,
+    img: imgSrc,
+    description: descriptionValue,
+    cooldown: cooldownValue,
+    manaCost: manaCostValue,
+    lore: loreValue,
+    heroName: 'string',
   };
 }
