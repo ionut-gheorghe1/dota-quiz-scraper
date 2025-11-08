@@ -40,7 +40,7 @@ async function saveHeroes(heroes: Hero[]): Promise<string[]> {
   return logs;
 }
 
-async function saveHeroDetails(heroDetails: HeroDetail[]): Promise<string[]> {
+async function saveHeroDetails(heroDetails: (HeroDetail & { heroId: number })[]): Promise<string[]> {
   const logs = [];
   try {
     await prisma.heroDetail.deleteMany({
@@ -107,8 +107,13 @@ async function saveHeroData(): Promise<string[]> {
   const { detailedHeroes, heroStatDetailsList, detailedHeroesLogs } = await fetchDetailedHeroes(baseHeroes);
   logs.push(...detailedHeroesLogs);
 
-  logs.push(...(await saveHeroDetails(heroStatDetailsList)));
   logs.push(...(await saveHeroes(detailedHeroes)));
+  const heroes = await prisma.hero.findMany({ select: { id: true, name: true } });
+  const heroesMap = new Map();
+  for (const hero of heroes) {
+    heroesMap.set(hero.name, hero.id);
+  }
+  logs.push(...(await saveHeroDetails(heroStatDetailsList.map((heroDetail) => ({ ...heroDetail, heroId: heroesMap.get(heroDetail.name) })))));
 
   return logs;
 }

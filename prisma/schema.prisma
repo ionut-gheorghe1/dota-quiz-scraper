@@ -23,18 +23,18 @@ model Item {
 }
 
 model Hero {
-  id                  Int      @id @default(autoincrement())
-  createdAt           DateTime @default(now())
-  name                String
-  img1                String
-  img2                String
-  img1Liquipedia      String
-  img2Liquipedia      String
-  quote               String
-  lore                String
-  shortDescription    String
-  description         String
-  category            String
+  id                            Int      @id @default(autoincrement())
+  createdAt                     DateTime @default(now())
+  name                          String
+  img1                          String
+  img2                          String
+  img1Liquipedia                String
+  img2Liquipedia                String
+  quote                         String
+  lore                          String
+  shortDescription              String
+  description                   String
+  category                      String
   url                           String
   responses                     String[]
   responsesLiquipedia           String[]
@@ -43,13 +43,15 @@ model Hero {
   adjectives                    String[]
   damageAudioLiquipedia         String
   damageAudio                   String
-
+  heroDetail                    HeroDetail?
   @@map("heroes")
 }
 
 model HeroDetail {
   id                  Int      @id @default(autoincrement())
   name                String
+  heroId              Int      @unique  
+  hero                Hero     @relation(fields: [heroId], references: [id])
   hp                  String
   mp                  String
   armor               String
@@ -69,19 +71,22 @@ model HeroDetail {
 }
 
 model Ability {
-  id                Int      @id @default(autoincrement())
-  createdAt         DateTime @default(now())
-  name              String
-  img1              String
-  img2              String
-  heroId            Int
-  isPassive         Boolean  @default(false)
-  cooldown          Int[]
-  mana              Int[]
-  sounds            String[]
-  soundsLiquipedia  String[]
-  img1Liquipedia    String
-  img2Liquipedia    String
+  id                         Int      @id @default(autoincrement())
+  createdAt                 DateTime @default(now())
+  name                      String
+  img                       String
+  defaultHotkey             String
+  legacyHotkey              String
+  spellAudiosLiquipedia     String[]
+  spellAudios               String[]
+  type                      String
+  damageType                String
+  affects                   String
+  description               String
+  cooldown                  String
+  manaCost                  String
+  lore                      String
+  heroName                  String
 
   @@map("abilities")
 }
