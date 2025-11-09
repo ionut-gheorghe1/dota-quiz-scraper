@@ -36,7 +36,10 @@ export async function saveItems() {
 
 export async function saveAbilities() {
   const logs = [];
-  logs.push(...(await abilityService.saveAbilityData()));
+  const heroes = await prisma.hero.findMany({ select: { id: true, name: true } });
+  if (heroes.length) {
+    logs.push(...(await abilityService.saveAbilityData(heroes)));
+  }
   fs.writeFile('logs.json', JSON.stringify(logs), (err: unknown) => console.log(err));
 }
 
