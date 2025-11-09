@@ -5,7 +5,7 @@ import { Element } from 'domhandler';
 import { SUPABASE_PUBLIC_ENDPOINT } from '../constants';
 
 export function parseAudioURL(url: string, name: string, index: number) {
-  return `${SUPABASE_PUBLIC_ENDPOINT}/sounds/ability_sounds/${name}_sound${index}/mp3`;
+  return `${SUPABASE_PUBLIC_ENDPOINT}/sounds/ability_sounds/${name.split(' ').join('_')}_sound${index}/mp3`;
 }
 
 export async function fetchHeroAbilities(url: string) {
