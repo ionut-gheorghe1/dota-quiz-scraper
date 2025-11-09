@@ -8,8 +8,8 @@ export function parseAudioURL(url: string, name: string, index: number) {
   return `${SUPABASE_PUBLIC_ENDPOINT}/sounds/ability_sounds/${name}_sound${index}/mp3`;
 }
 
-export async function fetchHeroAbilities() {
-  const { data: html } = await axios.get('https://liquipedia.net/dota2/Chaos_Knight');
+export async function fetchHeroAbilities(url: string) {
+  const { data: html } = await axios.get(url);
 
   const $ = cheerio.load(html);
   const result: Ability[] = [];
@@ -29,12 +29,12 @@ export async function fetchAbilityDetails(myDiv: cheerio.Cheerio<Element>, $: ch
   // select the individual divs for each of my elements
   const defaultHotkeyDiv = firstBigDiv.children().first();
   const legacyHotkeyDiv = defaultHotkeyDiv.next();
-  const abilityNameDiv = legacyHotkeyDiv.next();
+  const abilityNameDiv = legacyHotkeyDiv.nextAll('span').first();
   const spellAudiosDiv = abilityNameDiv.next();
 
-  const defaultHotkeyValue = defaultHotkeyDiv.children('span').text();
-  const legacyHotkeyValue = legacyHotkeyDiv.children('span').text();
-  const nameValue = abilityNameDiv.text();
+  const defaultHotkeyValue = defaultHotkeyDiv.children('span').text().trim();
+  const legacyHotkeyValue = legacyHotkeyDiv.children('span').text().trim();
+  const nameValue = abilityNameDiv.text().trim();
   const spellAudiosLiquipedia: string[] = [];
   const spellAudios: string[] = [];
 
@@ -60,11 +60,14 @@ export async function fetchAbilityDetails(myDiv: cheerio.Cheerio<Element>, $: ch
   const imgSrc = imgDiv.find('img').attr('src') || '';
   const descriptionValue = descriptionDiv.text();
   const loreDiv = thirdBigDiv.siblings('.spelllore');
-  const loreValue = loreDiv.text();
+  const loreValue = loreDiv.text().trim();
 
   const spellCostDiv = loreDiv.prev();
-  const cooldownValue = spellCostDiv.find('.spellcost_value').first().text() || '';
-  const manaCostValue = spellCostDiv.find('.spellcost_value').first().next().text() || '';
+
+  const cooldownValue = spellCostDiv.find('.spellcost_value').first().text().trim() || '';
+  const manaCostValue = spellCostDiv.find('.spellcost_value').last().text().trim() || '';
+
+  const heroName = $('#firstHeading').find('.mw-page-title-main').text().trim() || '';
 
   return {
     defaultHotkey: defaultHotkeyValue,
@@ -80,6 +83,6 @@ export async function fetchAbilityDetails(myDiv: cheerio.Cheerio<Element>, $: ch
     cooldown: cooldownValue,
     manaCost: manaCostValue,
     lore: loreValue,
-    heroName: 'string',
+    heroName: heroName,
   };
 }

@@ -1,3 +1,4 @@
+import { getAbilities } from './abilities/ability.service';
 import heroService from './heroes/hero.service';
 import itemService from './items/item.service';
 import { prisma } from './lib/prisma';
@@ -31,6 +32,16 @@ export async function saveItems() {
   const logs = [];
   logs.push(...(await itemService.saveItems()));
   fs.writeFile('logs.json', JSON.stringify(logs), (err: unknown) => console.log(err));
+}
+
+export async function saveAbilities() {
+  const logs = [];
+
+  const heroes = await prisma.hero.findMany();
+  console.log('heroes: ', heroes);
+
+  const abilities = await getAbilities(heroes);
+  console.log(abilities);
 }
 
 export async function uploadHeroesMedia() {
