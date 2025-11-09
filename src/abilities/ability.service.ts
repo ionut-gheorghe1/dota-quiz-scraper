@@ -2,6 +2,7 @@ import { Hero } from '@prisma/client';
 import { BASE_URL } from '../constants';
 import { fetchHeroAbilities } from './helper';
 import { delay } from '../common-helper';
+import { prisma } from '../lib/prisma';
 
 export async function getAbilities(heroes: Hero[]) {
   const abilitiesList = [];
@@ -17,3 +18,18 @@ export async function getAbilities(heroes: Hero[]) {
   }
   return abilitiesList;
 }
+
+async function saveAbilityData(): Promise<string[]> {
+  const logs: string[] = [];
+  try {
+    const heroes = await prisma.hero.findMany();
+    const abilities = await getAbilities(heroes);
+    await prisma.ability.createMany({ data: abilities });
+  } catch (error) {
+    console.error(`Failed to save ability data`, error);
+    logs.push(`Failed to save ability data`, JSON.stringify(error));
+  }
+  return logs;
+}
+
+export default { saveAbilityData };

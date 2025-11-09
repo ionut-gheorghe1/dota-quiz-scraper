@@ -13,6 +13,7 @@ export async function fetchHeroAbilities(url: string) {
 
   const $ = cheerio.load(html);
   const result: Ability[] = [];
+
   const elements = $('#Abilities').parent().nextAll('.spellcard-wrapper').toArray();
 
   for (const el of elements) {
@@ -77,7 +78,7 @@ export async function fetchAbilityDetails(myDiv: cheerio.Cheerio<Element>, $: ch
     spellAudios: spellAudios,
     type: typeValue,
     affects: affectsValue,
-    damage: damageValue,
+    damageType: damageValue,
     img: imgSrc,
     description: descriptionValue,
     cooldown: cooldownValue,

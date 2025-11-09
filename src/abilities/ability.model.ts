@@ -44,7 +44,7 @@ export interface Ability {
   spellAudios: string[];
   type: string;
   affects: string;
-  damage: string;
+  damageType: string;
   img: string;
   description: string;
   cooldown: string;

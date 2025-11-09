@@ -9,12 +9,11 @@ axios.defaults.headers.common['Accept-Encoding'] = 'gzip';
 
 config();
 
-scrapper.saveHeroes().then(() => console.log('save heroes done'));
+// scrapper.saveHeroes().then(() => console.log('save heroes done'));
 // scrapper.saveItems().then(() => console.log("save items done"));
 // scrapper.uploadItemsMedia().then(() => console.log('upload items media done'));
 // scrapper.uploadHeroesMedia().then(() => console.log('upload heroes media done'));
-
-// scrapper.saveAbilities();
+// scrapper.saveAbilities().then(() => console.log('save abilities done'));
 
 process.on('beforeExit', async () => {
   await prisma.$disconnect();
