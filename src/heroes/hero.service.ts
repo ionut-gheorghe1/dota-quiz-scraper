@@ -37,6 +37,7 @@ async function saveHeroes(heroes: Hero[]): Promise<string[]> {
     console.error('Error saving items to database:', error);
     logs.push(`Error saving items to database: ${JSON.stringify(error)}`);
   }
+
   return logs;
 }
 
@@ -51,54 +52,53 @@ async function saveHeroDetails(heroDetails: (HeroDetail & { heroId: number })[])
     console.error('Error saving items to database:', error);
     logs.push(`Error saving items to database: ${JSON.stringify(error)}`);
   }
-
+  await prisma.$disconnect();
   return logs;
 }
 
-async function uploadHeroesMedia(
+async function uploadData(
   heroes: Pick<Hero, 'name' | 'img1Liquipedia' | 'img2Liquipedia' | 'damageAudioLiquipedia' | 'responsesLiquipedia'>[],
 ): Promise<string[]> {
   const logs: string[] = [];
 
   for (const hero of heroes) {
-    try {
-      const img1Buffer = await getBuffer(hero.img1Liquipedia);
-      await delay(3333);
-      const img2Buffer = await getBuffer(hero.img2Liquipedia);
-      await delay(3333);
-      const dmgAudioBuffer = await getBuffer(hero.damageAudioLiquipedia);
-      await delay(3333);
+    if (hero.name.toLocaleLowerCase() !== 'bane') {
+      try {
+        const img1Buffer = await getBuffer(hero.img1Liquipedia);
+        const img2Buffer = await getBuffer(hero.img2Liquipedia);
+        const dmgAudioBuffer = await getBuffer(hero.damageAudioLiquipedia);
 
-      console.log(`updating media for ${hero.name}`);
-      await supabase.storage.from('images').upload(`hero_icons/${hero.name}_img1.png`, img1Buffer, {
-        upsert: true,
-      });
-
-      await supabase.storage.from('images').upload(`hero_icons/${hero.name}_img2.png`, img2Buffer, {
-        upsert: true,
-      });
-
-      await supabase.storage.from('sounds').upload(`hero_attacks/${hero.name}_attack.mp3`, dmgAudioBuffer, {
-        upsert: true,
-      });
-
-      for (const [index, response] of hero.responsesLiquipedia.entries()) {
-        const audioBuffer = await getBuffer(response);
-        await supabase.storage.from('sounds').upload(`hero_responses/${hero.name}_response${index}.mp3`, audioBuffer, {
+        console.log(`updating media for ${hero.name}`);
+        await supabase.storage.from('images').upload(`hero_icons/${hero.name}_img1.png`, img1Buffer, {
           upsert: true,
         });
-        await delay(3333);
+
+        await supabase.storage.from('images').upload(`hero_icons/${hero.name}_img2.png`, img2Buffer, {
+          upsert: true,
+        });
+
+        await supabase.storage.from('sounds').upload(`hero_attacks/${hero.name}_attack.mp3`, dmgAudioBuffer, {
+          upsert: true,
+        });
+
+        for (const [index, response] of hero.responsesLiquipedia.entries()) {
+          const audioBuffer = await getBuffer(response);
+          await supabase.storage.from('sounds').upload(`hero_responses/${hero.name}_response${index}.mp3`, audioBuffer, {
+            upsert: true,
+          });
+        }
+        await delay(1000);
+      } catch (error) {
+        console.error(`Failed to upload hero media for ${hero.name}:`, error);
+        logs.push(`Failed to upload images for ${hero.name}: ${JSON.stringify(error)}`);
       }
-    } catch (error) {
-      console.error(`Failed to upload hero media for ${hero.name}:`, error);
-      logs.push(`Failed to upload images for ${hero.name}: ${JSON.stringify(error)}`);
     }
   }
 
   return logs;
 }
 
-async function saveHeroData(): Promise<string[]> {
+async function saveData(): Promise<string[]> {
   const logs: string[] = [];
 
   const { baseHeroes, baseHeroesLogs } = await cheerioHelper.fetchBaseHeroes();
@@ -109,6 +109,7 @@ async function saveHeroData(): Promise<string[]> {
 
   logs.push(...(await saveHeroes(detailedHeroes)));
   const heroes = await prisma.hero.findMany({ select: { id: true, name: true } });
+  await prisma.$disconnect();
   const heroesMap = new Map();
   for (const hero of heroes) {
     heroesMap.set(hero.name, hero.id);
@@ -119,6 +120,6 @@ async function saveHeroData(): Promise<string[]> {
 }
 
 export default {
-  saveHeroData,
-  uploadHeroesMedia,
+  saveData,
+  uploadData,
 };

@@ -4,82 +4,84 @@ import itemService from './items/item.service';
 import { prisma } from './lib/prisma';
 import fs from 'fs';
 
-// too heavy
-export async function exec() {
+export async function saveHeroes() {
   const logs = [];
-  logs.push(...(await itemService.saveItems()));
-  logs.push(...(await heroService.saveHeroData()));
-
-  const heroes = await prisma.hero.findMany();
-  if (heroes.length) {
-    logs.push(...(await heroService.uploadHeroesMedia(heroes)));
-  }
-  const items = await prisma.item.findMany();
-  if (items.length) {
-    logs.push(...(await itemService.uploadMedia(items)));
-  }
+  logs.push(...(await heroService.saveData()));
 
   fs.writeFile('logs.json', JSON.stringify(logs), (err: unknown) => console.log(err));
 }
 
-export async function saveHeroes() {
+export async function uploadHeroes() {
   const logs = [];
-  logs.push(...(await heroService.saveHeroData()));
+  const heroes = await prisma.hero.findMany();
+  await prisma.$disconnect();
+  if (heroes.length) {
+    logs.push(...(await heroService.uploadData(heroes)));
+  }
+
   fs.writeFile('logs.json', JSON.stringify(logs), (err: unknown) => console.log(err));
 }
 
 export async function saveItems() {
   const logs = [];
-  logs.push(...(await itemService.saveItems()));
+  logs.push(...(await itemService.saveData()));
+
+  fs.writeFile('logs.json', JSON.stringify(logs), (err: unknown) => console.log(err));
+}
+
+export async function uploadItems() {
+  const logs = [];
+  const items = await prisma.item.findMany();
+  await prisma.$disconnect();
+  if (items.length) {
+    logs.push(...(await itemService.uploadData(items)));
+  }
+
   fs.writeFile('logs.json', JSON.stringify(logs), (err: unknown) => console.log(err));
 }
 
 export async function saveAbilities() {
   const logs = [];
   const heroes = await prisma.hero.findMany({ select: { id: true, name: true } });
-  if (heroes.length) {
-    logs.push(...(await abilityService.saveAbilityData(heroes)));
-  }
+  await prisma.$disconnect();
+  logs.push(...(await abilityService.saveData(heroes)));
+
   fs.writeFile('logs.json', JSON.stringify(logs), (err: unknown) => console.log(err));
 }
 
-export async function uploadHeroesMedia() {
+export async function uploadAbilities() {
   const logs = [];
+  const abilities = await prisma.ability.findMany();
+  await prisma.$disconnect();
+  if (abilities.length) {
+    logs.push(...(await abilityService.uploadData(abilities)));
+  }
+
+  fs.writeFile('logs.json', JSON.stringify(logs), (err: unknown) => console.log(err));
+}
+
+export async function uploadAllData(): Promise<string[]> {
+  const uploadLogs = ['Upload logs'];
+
   const heroes = await prisma.hero.findMany();
+  await prisma.$disconnect();
   if (heroes.length) {
-    logs.push(...(await heroService.uploadHeroesMedia(heroes)));
+    uploadLogs.push(...(await heroService.uploadData(heroes)));
   }
 
-  fs.writeFile('logs.json', JSON.stringify(logs), (err: unknown) => console.log(err));
-}
-
-export async function uploadItemsMedia() {
-  const logs = [];
   const items = await prisma.item.findMany();
+  await prisma.$disconnect();
   if (items.length) {
-    logs.push(...(await itemService.uploadMedia(items)));
+    uploadLogs.push(...(await itemService.uploadData(items)));
   }
 
-  fs.writeFile('logs.json', JSON.stringify(logs), (err: unknown) => console.log(err));
-}
-
-export async function saveData() {
-  const logs = [];
-  logs.push(...(await heroService.saveHeroData()));
-  logs.push(...(await itemService.saveItems()));
-  fs.writeFile('logs.json', JSON.stringify(logs), (err: unknown) => console.log(err));
-}
-
-export async function uploadMedia() {
-  const logs = [];
-  const heroes = await prisma.hero.findMany();
-  if (heroes.length) {
-    logs.push(...(await heroService.uploadHeroesMedia(heroes)));
-  }
-  const items = await prisma.item.findMany();
-  if (items.length) {
-    logs.push(...(await itemService.uploadMedia(items)));
+  const abilities = await prisma.ability.findMany();
+  await prisma.$disconnect();
+  if (abilities.length) {
+    uploadLogs.push(...(await abilityService.uploadData(abilities)));
   }
 
-  fs.writeFile('logs.json', JSON.stringify(logs), (err: unknown) => console.log(err));
+  fs.writeFile('logs.json', JSON.stringify(uploadLogs), (err: unknown) => console.log(err));
+  await prisma.$disconnect();
+  return uploadLogs;
 }

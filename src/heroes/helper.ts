@@ -162,6 +162,7 @@ export function parseRightPanelData(
   const damage = damageDiv.children('a').first().text().trim();
   const damageAudio = damageDiv.children('span').first().children('audio').first();
   const damageAudioSrc = damageAudio.children('source').first().attr('src');
+
   return {
     img2: imgBig,
     stats,

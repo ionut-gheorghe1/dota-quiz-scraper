@@ -8,85 +8,92 @@ datasource db {
 }
 
 model Item {
-  id              Int      @id @default(autoincrement())
-  createdAt       DateTime @default(now())
-  name            String
-  cost            Int
-  img1            String
-  img2            String
-  category        String
-  url             String
-  lore            String
-  img1Liquipedia  String
-  img2Liquipedia  String
+  id             Int      @id @default(autoincrement())
+  createdAt      DateTime @default(now())
+  name           String
+  cost           Int
+  img1           String
+  img2           String
+  category       String
+  url            String
+  lore           String
+  img1Liquipedia String
+  img2Liquipedia String
+
   @@map("items")
 }
 
 model Hero {
-  id                            Int      @id @default(autoincrement())
-  createdAt                     DateTime @default(now())
-  name                          String
-  img1                          String
-  img2                          String
-  img1Liquipedia                String
-  img2Liquipedia                String
-  quote                         String
-  lore                          String
-  shortDescription              String
-  description                   String
-  category                      String
-  url                           String
-  responses                     String[]
-  responsesLiquipedia           String[]
-  stats                         String[]
-  roles                         String[]
-  adjectives                    String[]
-  damageAudioLiquipedia         String
-  damageAudio                   String
-  heroDetail                    HeroDetail?
+  id                    Int         @id @default(autoincrement())
+  createdAt             DateTime    @default(now())
+  name                  String
+  img1                  String
+  img2                  String
+  img1Liquipedia        String
+  img2Liquipedia        String
+  quote                 String
+  lore                  String
+  shortDescription      String
+  description           String
+  category              String
+  url                   String
+  responses             String[]
+  responsesLiquipedia   String[]
+  stats                 String[]
+  roles                 String[]
+  adjectives            String[]
+  damageAudioLiquipedia String
+  damageAudio           String
+  heroDetail            HeroDetail?
+  abilities             Ability[]
+
   @@map("heroes")
 }
 
 model HeroDetail {
-  id                  Int      @id @default(autoincrement())
-  name                String
-  heroId              Int      @unique  
-  hero                Hero     @relation(fields: [heroId], references: [id])
-  hp                  String
-  mp                  String
-  armor               String
-  magicResist         String
-  damage              String
-  projectileSpeed     String
-  attackRange         String
-  attackSpeed         String
-  animation           String
-  moveSpeed           String
-  turnRate            String
-  collisionSize       String
-  boundRadius         String
-  visionRange         String
+  id              Int    @id @default(autoincrement())
+  name            String
+  heroId          Int    @unique
+  hp              String
+  mp              String
+  armor           String
+  magicResist     String
+  damage          String
+  projectileSpeed String
+  attackRange     String
+  attackSpeed     String
+  animation       String
+  moveSpeed       String
+  turnRate        String
+  collisionSize   String
+  boundRadius     String
+  visionRange     String
+  hero            Hero   @relation(fields: [heroId], references: [id])
 
   @@map("heroDetails")
 }
 
 model Ability {
-  id                         Int      @id @default(autoincrement())
-  createdAt                 DateTime @default(now())
-  name                      String
-  img                       String
-  defaultHotkey             String
-  legacyHotkey              String
-  spellAudiosLiquipedia     String[]
-  spellAudios               String[]
-  type                      String
-  damageType                String
-  affects                   String
-  description               String
-  cooldown                  String
-  manaCost                  String
-  lore                      String
-  heroName                  String
+  id                    Int      @id @default(autoincrement())
+  createdAt             DateTime @default(now())
+  name                  String
+  cooldown              String
+  affects               String
+  damageType            String
+  defaultHotkey         String
+  description           String
+  heroName              String
+  img                   String
+  imgLiquipedia         String
+  legacyHotkey          String
+  lore                  String
+  manaCost              String
+  spellAudios           String[]
+  spellAudiosLiquipedia String[]
+  type                  String
+  heroId                Int
+  hero                  Hero     @relation(fields: [heroId], references: [id])
 
   @@map("abilities")
 }
+
